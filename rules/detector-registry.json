@@ -139,6 +139,137 @@
         "File presence only — does not verify lockfile authenticity or completeness"
       ],
       "tests": ["tests/v41.test.mjs"]
+    },
+    {
+      "id": "verified-command-v1",
+      "control_ids": ["BE-13-01"],
+      "status": "implemented",
+      "entrypoint": "lib/verified.mjs#verify",
+      "scope": "Runs a configured executable command and hashes stdout as evidence; pass/fail based on exit code",
+      "limitations": [
+        "Evidence is scoped to the specific command invocation",
+        "Does not prove all critical invariants have tests"
+      ],
+      "tests": ["tests/v19.test.mjs"]
+    },
+    {
+      "id": "verified-http-v1",
+      "control_ids": ["BE-02-02"],
+      "status": "implemented",
+      "entrypoint": "lib/verified.mjs#verify",
+      "scope": "Sends HTTP request to loopback and checks status code and body against assertions",
+      "limitations": [
+        "Restricted to loopback addresses only",
+        "Does not validate error code schema or correlation ID format"
+      ],
+      "tests": ["tests/v19.test.mjs"]
+    },
+    {
+      "id": "verified-sqlite-migration-v1",
+      "control_ids": ["BE-05-01"],
+      "status": "implemented",
+      "entrypoint": "lib/verified.mjs#verify",
+      "scope": "Executes SQL migration files against in-memory SQLite engine and reports table list",
+      "limitations": [
+        "SQLite only — does not test PostgreSQL or MySQL migration semantics",
+        "Pass does not prove production migration safety"
+      ],
+      "tests": ["tests/v19.test.mjs"]
+    },
+    {
+      "id": "behavioral-authorization-v1",
+      "control_ids": ["BE-03-02"],
+      "status": "implemented",
+      "entrypoint": "lib/behavioral-assurance.mjs#runBehavioral",
+      "scope": "Issues requests as owner and outsider identities; verifies outsider receives 4xx denial",
+      "limitations": [
+        "Single endpoint only",
+        "Observed denial does not prove all tenant boundary enforcement"
+      ],
+      "tests": ["tests/v28.test.mjs"]
+    },
+    {
+      "id": "behavioral-idempotency-v1",
+      "control_ids": ["BE-06-02"],
+      "status": "implemented",
+      "entrypoint": "lib/behavioral-assurance.mjs#runBehavioral",
+      "scope": "Sends concurrent requests and checks side-effect counter increments by exactly one",
+      "limitations": [
+        "Single process only — does not test multi-node idempotency",
+        "Counter probe must be explicitly configured"
+      ],
+      "tests": ["tests/v28.test.mjs"]
+    },
+    {
+      "id": "behavioral-gate-v1",
+      "control_ids": ["BE-03-02", "BE-06-02"],
+      "status": "implemented",
+      "entrypoint": "lib/behavioral-gate.mjs#executeBehavioralGate",
+      "scope": "Runs behavioral manifest and evaluates required controls; fails closed when any required control lacks evidence",
+      "limitations": [
+        "Same scope limits as behavioral-authorization-v1 and behavioral-idempotency-v1"
+      ],
+      "tests": ["tests/v29.test.mjs"]
+    },
+    {
+      "id": "sql-correctness-v1",
+      "control_ids": ["BE-13-02", "BE-11-02"],
+      "status": "implemented",
+      "entrypoint": "lib/sql-correctness.mjs#executeSqlCorrectness",
+      "scope": "Executes SELECT queries against a real database driver and asserts row results; supports null_semantics and query_plan case kinds",
+      "limitations": [
+        "Requires explicit database opt-in and live connection",
+        "SELECT-only; DDL and mutation are blocked"
+      ],
+      "tests": ["tests/v30.test.mjs"]
+    },
+    {
+      "id": "transaction-schedule-v1",
+      "control_ids": ["BE-04-01"],
+      "status": "implemented",
+      "entrypoint": "lib/transaction-scheduler.mjs#executeTransactionSchedule",
+      "scope": "Runs ordered multi-session transaction steps against a real database; asserts per-step query results and handles expected serialization failures",
+      "limitations": [
+        "Requires explicit database opt-in and live connection",
+        "Evidence is scoped to the declared scenario"
+      ],
+      "tests": ["tests/v31.test.mjs"]
+    },
+    {
+      "id": "parallel-transaction-v1",
+      "control_ids": ["BE-04-01"],
+      "status": "implemented",
+      "entrypoint": "lib/parallel-transaction.mjs#executeParallelTransaction",
+      "scope": "Executes concurrent transactions and verifies final state; detects lost-update and isolation anomalies",
+      "limitations": [
+        "Requires explicit database opt-in and live connection",
+        "Evidence is scoped to the declared scenario"
+      ],
+      "tests": ["tests/v32.test.mjs"]
+    },
+    {
+      "id": "conflict-recovery-v1",
+      "control_ids": ["BE-04-01"],
+      "status": "implemented",
+      "entrypoint": "lib/conflict-recovery.mjs#executeConflictRecovery",
+      "scope": "Triggers and observes lock conflict; verifies rollback, retry recovery, and final state",
+      "limitations": [
+        "Requires explicit database opt-in and live connection",
+        "Evidence is scoped to the declared scenario"
+      ],
+      "tests": ["tests/v33.test.mjs"]
+    },
+    {
+      "id": "assurance-runtime-v1",
+      "control_ids": ["BE-04-01"],
+      "status": "implemented",
+      "entrypoint": "lib/assurance.mjs#executeAssurance",
+      "scope": "Runs postgres_migration, transaction_sql, and idempotency_http manifest kinds; asserts query results and verifies rollback behavior",
+      "limitations": [
+        "Requires explicit database opt-in and live connection for DB kinds",
+        "Evidence is scoped to declared manifest"
+      ],
+      "tests": ["tests/v20.test.mjs"]
     }
   ]
 }
