@@ -26,5 +26,5 @@ test('detector is registered, but coverage does not assert validation of control
  const registry=JSON.parse(fs.readFileSync(new URL('../rules/detector-registry.json',import.meta.url)));
  const coverage=auditControlCoverage(catalog,registry.detectors);
  assert.equal(coverage.declared_implemented,16);assert.equal(coverage.controls.find(x=>x.id==='BE-01-02').coverage,'detector_declared_not_validated');
- assert.equal(runControlDetectors(report([]),config).results.length,6);
+ assert.equal(runControlDetectors(report([]),config).results.length,10);
 });

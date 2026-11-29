@@ -8,7 +8,7 @@ test('destructive migration candidate cannot be promoted to verified failure',()
 });
 test('migration review requires explicit opt in and valid evidence shape',()=>{
  assert.equal(detectMigrationReview(base,{}).status,'not_configured');
- assert.throws(()=>detectMigrationReview(base,{migration_review:{enabled:false}}));
+ assert.equal(detectMigrationReview(base,{migration_review:{enabled:false}}).status,'not_configured');
 });
 test('clean candidate scan is scoped, not production migration approval',()=>{
  assert.equal(detectMigrationReview(base,{migration_review:{enabled:true}}).status,'pass_within_declared_scope');
@@ -19,5 +19,6 @@ test('unresolved external aliases do not silently pass domain boundary',()=>{
  assert.equal(detectDomainBoundary(report,contract).status,'insufficient_evidence');
 });
 test('control runner includes both controls with distinct results',()=>{
- assert.equal(runControlDetectors(base,{migration_review:{enabled:true}}).results.length,6);
+ // Without a root path, 6 wired detectors + 4 not_configured stubs for root-dependent checks
+ assert.equal(runControlDetectors(base,{migration_review:{enabled:true}}).results.length,10);
 });

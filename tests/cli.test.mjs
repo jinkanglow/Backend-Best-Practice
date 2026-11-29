@@ -18,7 +18,7 @@ test('candidate detection redacts credential and does not claim pass',()=>{
   const strict=path.join(d,'strict.json');writeFileSync(strict,JSON.stringify({require_evidence:true}));
   assert.equal(run('gate','--report',f,'--policy',strict).status,2);
   assert.equal(run('gate','--report',f).status,0);
-  const s=run('check','--root',d,'--format','sarif');assert.equal(JSON.parse(s.stdout).version,'2.4.0');
+  const s=run('check','--root',d,'--format','sarif');assert.equal(JSON.parse(s.stdout).version,'2.1.0');
  }finally{rmSync(d,{recursive:true,force:true});}
 });
 test('destructive migration flagged but never automatically blocked as confirmed',()=>{
