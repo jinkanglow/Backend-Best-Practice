@@ -9,6 +9,7 @@
       "id": "lost_update",
       "kind": "lost_update",
       "isolation": "read_committed",
+      "lock_timeout_ms": 1000,
       "control_ids": [
         "BE-05-04"
       ],
@@ -107,6 +108,7 @@
       "id": "non_repeatable_read",
       "kind": "non_repeatable_read",
       "isolation": "read_committed",
+      "lock_timeout_ms": 1000,
       "control_ids": [
         "BE-05-04"
       ],
@@ -195,6 +197,7 @@
       "id": "phantom_read",
       "kind": "phantom_read",
       "isolation": "read_committed",
+      "lock_timeout_ms": 1000,
       "control_ids": [
         "BE-05-04"
       ],
@@ -291,6 +294,7 @@
       "id": "serialization_failure",
       "kind": "serialization_failure",
       "isolation": "serializable",
+      "lock_timeout_ms": 1000,
       "control_ids": [
         "BE-05-04"
       ],
@@ -391,6 +395,7 @@
       "id": "retry_recovery",
       "kind": "retry_recovery",
       "isolation": "read_committed",
+      "lock_timeout_ms": 1000,
       "control_ids": [
         "BE-05-04"
       ],
