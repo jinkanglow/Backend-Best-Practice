@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 [[ "${BACKEND_GUARD_INTEGRATION_OPT_IN:-}" == yes ]] || { echo 'Explicit disposable DB opt-in required' >&2; exit 2; }
 command -v docker >/dev/null || { echo 'Docker required: no real DB test executed' >&2; exit 2; }
 export BACKEND_GUARD_ALLOW_DB_TESTS=yes
-export BACKEND_GUARD_PG_URL='postgresql://guard:guard_local_only@127.0.0.1:55432/guard_test'
-export BACKEND_GUARD_MYSQL_URL='mysql://guard:guard_local_only@127.0.0.1:53306/guard_test'
+export BACKEND_GUARD_PG_URL="postgresql://${GUARD_PG_USER:-guard}:${GUARD_PG_PASSWORD:-guard_local_only}@127.0.0.1:${GUARD_PG_PORT:-55432}/${GUARD_PG_DB:-guard_test}"
+export BACKEND_GUARD_MYSQL_URL="mysql://${GUARD_MYSQL_USER:-guard}:${GUARD_MYSQL_PASSWORD:-guard_local_only}@127.0.0.1:${GUARD_MYSQL_PORT:-53306}/${GUARD_MYSQL_DB:-guard_test}"
 mkdir -p artifacts/real-db-v39
 cleanup(){ docker compose -f infra/compose.integration.yml down -v --remove-orphans || true; }
 trap cleanup EXIT
@@ -19,7 +19,7 @@ if [[ "${BGA_V40_PROVENANCE_DIR:-}" != "" ]]; then
       version=$(docker compose -f infra/compose.integration.yml exec -T postgres psql -U guard -d guard_test -Atqc 'SHOW server_version')
       image_id=$(docker inspect --format '{{.Image}}' "$(docker compose -f infra/compose.integration.yml ps -q postgres)")
     else
-      version=$(docker compose -f infra/compose.integration.yml exec -T mysql mysql -N -s -u guard -pguard_local_only guard_test -e 'SELECT VERSION()' 2>/dev/null)
+      version=$(docker compose -f infra/compose.integration.yml exec -T mysql mysql -N -s -u "${GUARD_MYSQL_USER:-guard}" -p"${GUARD_MYSQL_PASSWORD:-guard_local_only}" "${GUARD_MYSQL_DB:-guard_test}" -e 'SELECT VERSION()' 2>/dev/null)
       image_id=$(docker inspect --format '{{.Image}}' "$(docker compose -f infra/compose.integration.yml ps -q mysql)")
     fi
     BGA_PROBE_ENGINE="$engine" BGA_PROBE_VERSION="$version" BGA_PROBE_IMAGE="$image_id" BGA_PROBE_OUTPUT="$BGA_V40_PROVENANCE_DIR/environment-${engine}.json" node --input-type=module -e 'import{writeFileSync}from"node:fs";writeFileSync(process.env.BGA_PROBE_OUTPUT,JSON.stringify({engine:process.env.BGA_PROBE_ENGINE,server_version:process.env.BGA_PROBE_VERSION,image_digest:process.env.BGA_PROBE_IMAGE,source:"live_database_probe",image_digest_kind:"container_image_config"},null,2)+"\n")'
@@ -35,4 +35,12 @@ for engine in postgres mysql; do
   else result=1; fi
 done
 printf '{"schema_version":"3.9","real_db_executed":true,"exit_code":%d}\n' "$result" > artifacts/real-db-v39/run-status.json
+if [[ "$result" == 0 && "${BGA_CI_ATTESTATION_KEY:-}" != "" && "${GITHUB_RUN_ID:-}" != "" ]]; then
+  for engine in postgres mysql; do
+    node bin/evidence-gate-v39.mjs sign \
+      "examples/anomaly-${engine}-v39.json" \
+      "artifacts/real-db-v39/${engine}.json" \
+      "artifacts/real-db-v39/${engine}.attestation.json"
+  done
+fi
 exit "$result"

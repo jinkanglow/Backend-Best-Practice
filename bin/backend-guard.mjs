@@ -151,9 +151,11 @@ export async function main(argv=process.argv.slice(2)){
   }
   if(cmd==='detect-controls'){
    const contractFile=opt(args,'--contract',null);if(!contractFile)throw Error('--contract required');
+   const contract=JSON.parse(fs.readFileSync(contractFile,'utf8'));
+   {const missing=[];if(typeof contract.project!=='string'||!contract.project)missing.push('project');if(!Array.isArray(contract.critical_paths))missing.push('critical_paths');const deployments=['local','internal','public','production'];if(!deployments.includes(contract.deployment))missing.push('deployment (must be one of: '+deployments.join(', ')+')');if(missing.length)throw Error('Contract file missing or invalid required fields: '+missing.join(', ')+'. See schemas/project-contract.schema.json');}
    const reportFile=opt(args,'--report',null);
    const report=reportFile?JSON.parse(fs.readFileSync(reportFile,'utf8')):analyze(root,{});
-   const result=runControlDetectors(report,JSON.parse(fs.readFileSync(contractFile,'utf8')),root);
+   const result=runControlDetectors(report,contract,root);
    const out=opt(args,'--output',null),body=JSON.stringify(result,null,2)+'\n';if(out)fs.writeFileSync(out,body);else console.log(body);
    return result.results.some(r=>r.status==='fail')?1:result.results.some(r=>r.status==='insufficient_evidence'||r.status==='not_configured')?2:0;
   }

@@ -1,0 +1,30 @@
+{
+  "project": "my-backend-service",
+  "critical_paths": ["src/api", "src/domain"],
+  "deployment": "production",
+  "data_classification": "confidential",
+  "rpo_minutes": 60,
+  "rto_minutes": 120,
+  "latency_p95_ms": 500,
+  "domain_boundary": {
+    "domain_roots": ["src/domain"],
+    "forbidden_packages": ["knex", "pg", "mysql2"],
+    "forbidden_paths": ["src/infrastructure"]
+  },
+  "migration_review": {
+    "enabled": true,
+    "migration_dirs": ["migrations"]
+  },
+  "api_validation": {
+    "enabled": true,
+    "sensitive_methods": ["save", "insert", "update", "delete", "execute"]
+  },
+  "forbidden_dependencies": [
+    {
+      "id": "domain-no-infra",
+      "from": "src/domain/**",
+      "to": "src/infrastructure/**",
+      "reason": "Domain must not depend on infrastructure directly"
+    }
+  ]
+}

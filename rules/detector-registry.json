@@ -6,6 +6,7 @@
       "control_ids": [
         "BE-01-02"
       ],
+      "analyzer_rule_ids": ["ARCH-001"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectDomainBoundary",
       "scope": "Direct import/reexport/require/import() edges from explicitly configured domain roots; external package prefixes and resolved internal forbidden paths",
@@ -23,6 +24,7 @@
       "control_ids": [
         "BE-05-04"
       ],
+      "analyzer_rule_ids": ["DATA-002"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectMigrationReview",
       "scope": "Candidate destructive SQL migration pattern detection; flags need for external approval and rollback evidence",
@@ -72,6 +74,7 @@
     {
       "id": "be-14-04-error-handling-v1",
       "control_ids": ["BE-14-04"],
+      "analyzer_rule_ids": ["CODE-001"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectErrorHandling",
       "scope": "CODE-001 empty-catch findings; candidate only — does not prove error handling discipline",
@@ -84,6 +87,7 @@
     {
       "id": "be-08-01-network-timeout-v1",
       "control_ids": ["BE-08-01"],
+      "analyzer_rule_ids": ["REL-001"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectNetworkTimeouts",
       "scope": "REL-001 fetch-without-signal findings; candidate only — does not cover DB, gRPC or HTTP client libraries",
@@ -96,6 +100,7 @@
     {
       "id": "be-09-03-hardcoded-credential-v1",
       "control_ids": ["BE-09-03"],
+      "analyzer_rule_ids": ["SEC-001"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectHardcodedCredentials",
       "scope": "SEC-001 literal-credential heuristic findings; candidate only",
@@ -108,6 +113,7 @@
     {
       "id": "be-15-02-secret-in-repo-v1",
       "control_ids": ["BE-15-02"],
+      "analyzer_rule_ids": ["SEC-001"],
       "status": "implemented",
       "entrypoint": "lib/control-detectors.mjs#detectSecretInRepo",
       "scope": "SEC-001 literal-credential heuristic findings; candidate only — does not scan git history",
